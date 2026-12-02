@@ -7,6 +7,9 @@ class BudgetTest {
     @Test 
     void isFor_otherMonth_returnsFalse() {
         Budget b = new Budget(YearMonth.of(2026, 12), 100)
-;        assertEquals(false, b.isFor(LocalDate.of(2026, 11, 30)));
+
+;       // assertEquals(false, b.isFor(LocalDate.of(2026, 11, 30)));
+        assertFalse(b.isFor(LocalDate.of(2026, 11, 30)));
+        
     }   
 }
