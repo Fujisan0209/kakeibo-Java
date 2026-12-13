@@ -33,4 +33,51 @@ public class Kakeibo {
 
         return budget.amount() - totalSpent(budget.yearMonth());
     }
+
+    // ym の月の支出を、項目ごとに足して返す
+    Map<Category, Integer> totalByCategory(YearMonth ym) {
+        if(ym == null) throw new IllegalArgumentException("YearMonth must not be null");
+
+        Map<Category, Integer> result = new EnumMap<>(Category.class);
+        for(Category c : Category.values()) {
+            result.put(c, 0);
+        }
+        for(Expense e : expenses) {
+            if(YearMonth.from(e.date()).equals(ym)) {
+                result.put(e.category(), result.get(e.category()) + e.amount());
+            }
+        }
+        return result;
+    }
+
+    // 「あと使える金額 ÷ 残りの日数」を返す
+    int dailyAllowance(LocalDate today) {
+        if(today == null) throw new IllegalArgumentException("LocalDate must not be null");
+
+        int balance = remaining();
+        if(!budget.isFor(today)) throw new IllegalArgumentException("today is not budget month");
+
+        int days = YearMonth.from(today).lengthOfMonth();
+        int restdays = days - today.getDayOfMonth() + 1;
+        if(balance < 0) return 0;
+
+        return balance / restdays;
+    }
+
+    // 月の1日ずつの支出を返す
+    Map<Integer, Integer> dailyTotals(YearMonth ym) {
+        if(ym == null) throw new IllegalArgumentException("YearMonth must not be null");
+
+        Map<Integer, Integer> result = new TreeMap<>();
+        for(int d = 1; d <= ym.lengthOfMonth(); d++) {
+            result.put(d, 0);
+        }
+
+        for(Expense e : expenses) {
+            if(YearMonth.from(e.date()).equals(ym)) {
+                result.put(e.date().getDayOfMonth(), result.get(e.date().getDayOfMonth()) + e.amount());
+            }
+        }
+        return result;
+    }
 }
