@@ -46,4 +46,22 @@ class KakeiboTest {
     void dailyAllowance_returns1272() {
         assertEquals(1272, sample().dailyAllowance(LocalDate.of(2026, 12, 10)));
     }
+
+    @Test
+    void dailyAllowance_overBudget_returnsZero() {
+        Kakeibo k = sample();
+        k.add(new Expense(LocalDate.of(2026, 12, 5), Category.HOBBY, 30000));
+
+        assertEquals(0, k.dailyAllowance(LocalDate.of(2026, 12, 10)));
+    }
+
+    @Test
+    void dailyTotals_december() {
+        Map<Integer, Integer> map = sample().dailyTotals(YearMonth.of(2026, 12));
+
+        assertEquals(800, map.get(1));
+        assertEquals(0, map.get(2));
+        assertEquals(1200, map.get(3));
+        assertEquals(31, map.size());
+    }
 }
